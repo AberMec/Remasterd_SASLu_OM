@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #0a0a0a;
+      color: #eee;
+      line-height: 1.6;
+    }
+
+    .dashboard {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: #141414;
+      border-right: 1px solid rgba(198,161,91,0.3);
+      padding: 2rem 0;
+    }
+
+    .sidebar-header {
+      padding: 0 2rem 2rem;
+      border-bottom: 1px solid rgba(198,161,91,0.2);
+      margin-bottom: 1rem;
+    }
+
+    .sidebar-header h2 {
+      font-family: 'Playfair Display', serif;
+      color: #c6a15b;
+      font-size: 1.5rem;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0 1rem;
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      color: #ccc;
+      text-decoration: none;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .sidebar-nav a:hover,
+    .sidebar-nav a.active {
+      background: rgba(198,161,91,0.1);
+      color: #c6a15b;
+      border-left: 3px solid #c6a15b;
+    }
+
+    .sidebar-nav i { width: 20px; text-align: center; }
+
+    /* Main Content */
+    .dashboard-content {
+      flex: 1;
+      padding: 2rem;
+      background: #0a0a0a;
+    }
+
+    .dashboard-header {
+      margin-bottom: 2rem;
+    }
+
+    .dashboard-header h1 {
+      font-family: 'Playfair Display', serif;
+      color: #c6a15b;
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .dashboard-header p {
+      color: #ccc;
+      font-size: 1.1rem;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .stat-card {
+      background: #141414;
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px solid rgba(198,161,91,0.2);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover { transform: translateY(-5px); }
+
+    .stat-card i {
+      font-size: 2.5rem;
+      color: #c6a15b;
+      margin-bottom: 1rem;
+    }
+
+    .stat-card h3 {
+      color: #ccc;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+
+    .stat-number {
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: #eee;
+    }
+
+    /* Tables */
+    .table-container {
+      background: #141414;
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid rgba(198,161,91,0.2);
+      margin-bottom: 2rem;
+    }
+
+    .table-container h2 {
+      font-family: 'Playfair Display', serif;
+      color: #c6a15b;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .data-table th {
+      background: #1a1a1a;
+      color: #c6a15b;
+      padding: 1rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 1px solid rgba(198,161,91,0.3);
+    }
+
+    .data-table td {
+      padding: 1rem;
+      border-bottom: 1px solid #333;
+      color: #ccc;
+    }
+
+    .data-table tr:hover { background: rgba(198,161,91,0.05); }
+
+    /* Buttons */
+    .btn-small {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-block;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #66bb6a, #4CAF50);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #f44336, #d32f2f);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: linear-gradient(135deg, #ef5350, #f44336);
+    }
+
+    .action-buttons { display: flex; gap: 0.5rem; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .dashboard { flex-direction: column; }
+      .sidebar { width: 100%; padding: 1rem 0; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .data-table { font-size: 0.9rem; }
+      .action-buttons { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h2>Admin Panel</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('admin_dashboard') }}" class="active">
+          <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="{{ url_for('admin_users') }}">
+          <i class="fas fa-users"></i> Users
+        </a>
+        <a href="{{ url_for('admin_agents') }}">
+          <i class="fas fa-user-tie"></i> Agents
+        </a>
+        <a href="{{ url_for('admin_properties') }}">
+          <i class="fas fa-building"></i> Properties
+        </a>
+        <a href="{{ url_for('logout') }}">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="dashboard-content">
+      <!-- Dashboard Header -->
+      <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <p>Welcome, {{ session.get('user_name') }}</p>
+      </div>
+      
+      <!-- Stats Overview -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <i class="fas fa-users"></i>
+          <h3>Total Users</h3>
+          <p class="stat-number">{{ total_users }}</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-user-tie"></i>
+          <h3>Total Agents</h3>
+          <p class="stat-number">{{ total_agents }}</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-building"></i>
+          <h3>Total Properties</h3>
+          <p class="stat-number">{{ total_properties }}</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-clock"></i>
+          <h3>Pending Approvals</h3>
+          <p class="stat-number">{{ pending_properties }}</p>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-tags"></i>
+          <h3>Total Properties Sold</h3>
+          <p class="stat-number">{{ total_sold_properties }}</p>
+        </div>
+      </div>
+
+      <!-- Commission Analysis -->
+      <div class="table-container">
+        <h2>Agent Sales & Commission Analysis</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Agent Name</th>
+              <th>Properties Sold</th>
+              <th>Total Sold Volume (OMR)</th>
+              <th>Total Commission (OMR)</th>
+              <th>Agent Commission (OMR)</th>
+              <th>Company Commission (OMR)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for agent in agents_analysis %}
+            <tr>
+              <td>{{ agent.name }}</td>
+              <td>{{ agent.sold_count }}</td>
+              <td>{{ "{:,.0f}".format(agent.total_sales) }}</td>
+              <td>{{ "{:,.0f}".format(agent.total_commission) }}</td>
+              <td>{{ "{:,.0f}".format(agent.agent_commission) }}</td>
+              <td>{{ "{:,.0f}".format(agent.agency_commission) }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Sold Properties Overview -->
+      <div class="table-container">
+        <h2>Recently Sold Properties</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Agent</th>
+              <th>Sold Price (OMR)</th>
+              <th>Sold Date</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if sold_properties %}
+              {% for prop in sold_properties %}
+              <tr>
+                <td>{{ prop.title }}</td>
+                <td>{{ prop.agent_name }}</td>
+                <td>{{ "{:,.0f}".format(prop.sold_price) if prop.sold_price else "—" }}</td>
+                <td>{{ prop.sold_at.strftime("%Y-%m-%d") if prop.sold_at else "—" }}</td>
+                <td>{{ prop.sold_description or "No description" }}</td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr>
+                <td colspan="5" style="text-align:center; color:#888;">No sold properties yet.</td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+      
+      <!-- Pending Approvals -->
+      <div class="table-container">
+        <h2>Pending Property Approvals</h2>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Agent</th>
+              <th>Location</th>
+              <th>Price (OMR)</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for property in pending_list %}
+            <tr>
+              <td>{{ property.title }}</td>
+              <td>{{ property.agent_name }}</td>
+              <td>{{ property.location }}</td>
+              <td>{{ "{:,.0f}".format(property.price) }}</td>
+              <td>
+                <div class="action-buttons">
+                  <form method="POST" action="{{ url_for('admin_approve_property', property_id=property.id) }}" style="display:inline;">
+                    <button type="submit" class="btn-small btn-success">
+                      <i class="fas fa-check"></i> Approve
+                    </button>
+                  </form>
+                  <form method="POST" action="{{ url_for('admin_reject_property', property_id=property.id) }}" style="display:inline;">
+                    <button type="submit" class="btn-small btn-danger">
+                      <i class="fas fa-times"></i> Reject
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

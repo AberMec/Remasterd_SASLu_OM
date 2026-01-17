@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Properties - SASLuxury_OM</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body { 
+            background: #0a0a0a;
+            color: #e0e0e0; 
+            font-family: 'Poppins', sans-serif; 
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        .dashboard {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: 250px;
+            background: #141414;
+            border-right: 1px solid #333;
+        }
+        
+        .sidebar-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid #333;
+        }
+        
+        .sidebar-header h2 {
+            color: #c6a15b;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+        }
+        
+        .sidebar-nav {
+            padding: 1.5rem 0;
+        }
+        
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 1rem 1.5rem;
+            color: #ccc;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background: rgba(198, 161, 91, 0.1);
+            color: #c6a15b;
+            border-left-color: #c6a15b;
+        }
+        
+        .dashboard-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+        
+        .dashboard-header {
+            margin-bottom: 2.5rem;
+        }
+        
+        .dashboard-header h1 {
+            font-family: 'Playfair Display', serif;
+            color: #c6a15b;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .dashboard-header p {
+            color: #b0b0b0;
+            font-size: 1.1rem;
+        }
+        
+        .properties-grid { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); 
+            gap: 25px; 
+            margin-bottom: 3rem;
+        }
+        
+        .property-card { 
+            background: #1e1e1e; 
+            border-radius: 12px; 
+            border: 1px solid #333; 
+            overflow: hidden; 
+            transition: all 0.3s ease;
+        }
+        
+        .property-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            border-color: #c6a15b;
+        }
+        
+        .property-image { 
+            height: 220px; 
+            background-size: cover; 
+            background-position: center; 
+            position: relative;
+        }
+        
+        .property-badge { 
+            position: absolute; 
+            top: 15px; 
+            right: 15px; 
+            background: #c6a15b; 
+            color: #111; 
+            padding: 6px 12px; 
+            border-radius: 15px; 
+            font-size: 0.75rem; 
+            font-weight: 600; 
+        }
+        
+        .property-info { 
+            padding: 1.5rem; 
+        }
+        
+        .property-price { 
+            color: #c6a15b; 
+            font-size: 1.5rem; 
+            font-weight: 700; 
+            margin-bottom: 0.5rem; 
+        }
+        
+        .property-title { 
+            font-size: 1.2rem; 
+            margin-bottom: 0.5rem; 
+            color: #ffffff;
+            line-height: 1.4;
+        }
+        
+        .property-location { 
+            color: #aaa; 
+            margin-bottom: 1rem; 
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .property-features { 
+            display: flex; 
+            gap: 15px; 
+            color: #ccc; 
+            margin-bottom: 1.5rem; 
+            font-size: 0.85rem;
+            padding: 1rem 0;
+            border-top: 1px solid #333;
+            border-bottom: 1px solid #333;
+        }
+        
+        .property-features span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .property-features i {
+            color: #c6a15b;
+        }
+        
+        .property-actions { 
+            display: flex; 
+            gap: 10px; 
+        }
+        
+        .btn { 
+            padding: 10px 16px; 
+            border: none; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            text-decoration: none; 
+            font-size: 0.85rem; 
+            flex: 1; 
+            text-align: center; 
+            transition: all 0.3s ease;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn-edit { 
+            background: #c6a15b; 
+            color: #111; 
+        }
+        
+        .btn-edit:hover {
+            background: #d4af37;
+            transform: translateY(-2px);
+        }
+        
+        .btn-view { 
+            background: #35361d; 
+            color: white; 
+        }
+        
+        .btn-view:hover {
+            background: #c6a15b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-add { 
+            background: #c6a15b; 
+            color: rgb(0, 0, 0); 
+            padding: 12px 24px; 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 8px; 
+            border-radius: 6px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        .btn-add:hover {
+            background: #d4af37;
+            transform: translateY(-2px);
+        }
+        
+        .add-property { 
+            text-align: center; 
+            margin-top: 2rem; 
+        }
+        
+        .status-pending { background: #ffc107; color: #111; }
+        .status-approved { background: #d4af37; color: #111; }
+        .status-rejected { background: #dc3545; color: white; }
+        
+        .empty-state {
+            text-align: center; 
+            padding: 4rem 2rem; 
+            color: #777;
+            background: #1e1e1e;
+            border-radius: 12px;
+            border: 1px solid #333;
+            margin: 2rem 0;
+        }
+        
+        .empty-state i {
+            font-size: 3rem; 
+            margin-bottom: 1.5rem;
+            color: #c6a15b;
+            opacity: 0.7;
+        }
+        
+        .empty-state h3 {
+            color: #c6a15b;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+        }
+        
+        .empty-state p {
+            color: #b0b0b0;
+            font-size: 1rem;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #333;
+            }
+            .sidebar-nav {
+                display: flex;
+                overflow-x: auto;
+                padding: 1rem;
+            }
+            .sidebar-nav a {
+                white-space: nowrap;
+                border-left: none;
+                border-bottom: 3px solid transparent;
+            }
+            .sidebar-nav a:hover, .sidebar-nav a.active {
+                border-left-color: transparent;
+                border-bottom-color: #c6a15b;
+            }
+            .properties-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Agent Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('agent_dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="{{ url_for('add_property') }}"><i class="fas fa-plus"></i> Add Property</a>
+                <a href="{{ url_for('agent_properties') }}" class="active"><i class="fas fa-building"></i> My Properties</a>
+                <a href="{{ url_for('agent_inquiries') }}"><i class="fas fa-envelope"></i> Inquiries</a>
+                <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+        
+        <main class="dashboard-content">
+            <div class="dashboard-header">
+                <h1>My Properties</h1>
+                <p>Manage your luxury property portfolio</p>
+            </div>
+
+            {% if properties %}
+            <div class="properties-grid">
+                {% for property in properties %}
+
+                {# Select background image by property type #}
+                {% if property.category|lower == "villa" %}
+                    {% set images = [
+                        "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=1200&q=80",
+                        "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=1200&q=80"
+                    ] %}
+                {% elif property.category|lower == "house" %}
+                    {% set images = [
+                        "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=1200&q=80",
+                        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80",
+                        "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1200&q=80"
+                    ] %}
+                {% elif property.category|lower == "townhouse" %}
+                    {% set images = [
+                        "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80",
+                    ] %}
+                {% else %}
+                    {% set images = [
+                        "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80"
+                    ] %}
+                {% endif %}
+
+                {% if property.image_url %}
+                    {% set images = [property.image_url] + images %}
+                {% endif %}
+
+                <div class="property-card">
+                    <div class="property-image" style="background-image: url('{{ images|random }}');">
+                        <div class="property-badge status-{{ property.status }}">
+                            {{ property.status|title }}
+                        </div>
+                    </div>
+                    <div class="property-info">
+                        <div class="property-price">{{ "{:,.0f}".format(property.price) }} OMR</div>
+                        <div class="property-title">{{ property.title }}</div>
+                        <div class="property-location">
+                            <i class="fas fa-map-marker-alt"></i> {{ property.location }}
+                        </div>
+                        <div class="property-features">
+                            <span><i class="fas fa-bed"></i> {{ property.bedrooms }} beds</span>
+                            <span><i class="fas fa-bath"></i> {{ property.bathrooms }} baths</span>
+                            <span><i class="fas fa-ruler-combined"></i> {{ property.area }} m²</span>
+                        </div>
+                        <div class="property-actions">
+                            <a href="{{ url_for('edit_property', property_id=property.id) }}" class="btn btn-edit">
+                                <i class="fas fa-edit"></i> Edit
+                            </a>
+                            <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-view">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-building"></i>
+                <h3>No Properties Listed</h3>
+                <p>Begin your luxury property portfolio by adding your first exclusive listing</p>
+            </div>
+            {% endif %}
+
+            <div class="add-property">
+                <a href="{{ url_for('add_property') }}" class="btn-add">
+                    <i class="fas fa-plus"></i> Add New Property
+                </a>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

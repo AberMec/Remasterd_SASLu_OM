@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Profile - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">SASLuxury_OM</a>
+      <ul class="nav-menu">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main style="padding-top: 100px; min-height: 80vh;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
+      
+      <!-- Agent Profile Header -->
+      <section class="agent-profile-header" style="background: #1e1e1e; border-radius: 12px; padding: 3rem; text-align: center; margin-bottom: 3rem; border: 1px solid rgba(198,161,91,0.2);">
+        <div class="agent-avatar" style="width: 150px; height: 150px; border-radius: 50%; margin: 0 auto 1.5rem; background-image: url('{% if agent.photo_url %}{{ agent.photo_url }}{% else %}https://user-gen-media-assets.s3.amazonaws.com/seedream_images/0e74a67c-5824-4050-8869-cf560c7f543f.png{% endif %}'); background-position: center; background-size: cover; border: 10px solid #c6a15b;"></div>
+        <h1 style="font-family: 'Playfair Display', serif; color: #c6a15b; font-size: 2.5rem; margin-bottom: 1rem;">{{ agent.name }}</h1>
+        <p style="color: #ccc; font-size: 1.1rem; max-width: 600px; margin: 0 auto 1.5rem; line-height: 1.6;">{{ agent.bio or 'Certified real estate professional specializing in luxury properties across Oman.' }}</p>
+        
+        <div class="agent-stats" style="display: flex; justify-content: center; gap: 2rem; margin-bottom: 2rem;">
+          <div class="stat" style="text-align: center;">
+            <div style="color: #c6a15b; font-size: 1.5rem; font-weight: 600;">{{ properties|length }}</div>
+            <div style="color: #aaa; font-size: 0.9rem;">Properties</div>
+          </div>
+          <div class="stat" style="text-align: center;">
+            <div style="color: #c6a15b; font-size: 1.5rem; font-weight: 600;">{{ agent.experience or '2' }}+</div>
+            <div style="color: #aaa; font-size: 0.9rem;">Years Experience</div>
+          </div>
+          {% if agent.star_sas %}
+            <div class="stat" style="text-align: center;">
+              <div style="color: #c6a15b; font-size: 1.5rem; font-weight: 600;">{{ agent.star_sas or 'N/A' }}</div>
+              <div style="color: #aaa; font-size: 0.9rem;">Luxury Top Star</div>
+            </div>
+          {% endif %}
+          <div class="stat" style="text-align: center; ">
+            <div style="color: #c6a15b; font-size: 1.5rem; font-weight: 600;">{{ agent.Specialization_at or 'N/A' }}</div>
+            <div style="color: #aaa; font-size: 0.9rem;">Specialization</div>
+          </div>
+          <hr style="width: 1px; background: rgba(198,161,91,0.2); margin: 0 1rem;">
+          <div class="stat" style="text-align: center;">
+            <div style="color: #c6a15b; font-size: 1.5rem; font-weight: 600;">{{ agent.languages or '2' }}</div>
+            <div style="color: #aaa; font-size: 0.9rem;">Languages</div>
+          </div>
+        </div>
+
+        <div class="agent-contact-buttons" style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+          <a href="tel:{{ agent.phone or '+96822345678' }}" class="btn btn-secondary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-phone"></i> Call Agent
+          </a>
+          <a href="mailto:{{ agent.email or 'agent@sasluxury.om' }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+            <i class="fas fa-envelope"></i> Email Agent
+          </a>
+        </div>
+      </section>
+
+      <!-- Agent's Listings -->
+      <section class="agent-listings" style="margin-bottom: 4rem;">
+        <div class="section-title">
+          <h2>Properties Listed by {{ agent.name }}</h2>
+          <p>Explore luxury properties managed by this agent</p>
+        </div>
+        
+        {% if properties %}
+        <div class="properties-grid">
+          {% for property in properties %}
+          <div class="property-card">
+            <div class="property-image" style="background-image: url('{% if property.image_url %}{{ property.image_url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80{% endif %}')">
+              <div class="property-badge">For Sale</div>
+            </div>
+            <div class="property-info">
+              <div class="property-price">{{ "{:,.0f}".format(property.price) }} OMR</div>
+              <div class="property-title">{{ property.title }}</div>
+              <div class="property-location"><i class="fas fa-map-marker-alt"></i> {{ property.location }}</div>
+              <div class="property-features">
+                <div class="feature"><i class="fas fa-bed"></i>{{ property.bedrooms }} Beds</div>
+                <div class="feature"><i class="fas fa-bath"></i>{{ property.bathrooms }} Baths</div>
+                <div class="feature"><i class="fas fa-ruler-combined"></i>{{ property.area }} m²</div>
+              </div>
+              <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-primary" style="width:100%;">View Details</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 3rem; color: #777;">
+          <i class="fas fa-home" style="font-size: 3rem; margin-bottom: 1rem; color: #444;"></i>
+          <h3 style="color: #ccc; margin-bottom: 0.5rem;">No Properties Listed</h3>
+          <p>This agent hasn't listed any properties yet.</p>
+        </div>
+        {% endif %}
+      </section>
+
+      <!-- Contact Agent Form -->
+      <section class="agent-inquiry" style="background: #1e1e1e; border-radius: 12px; padding: 2.5rem; border: 1px solid rgba(198,161,91,0.2);">
+        <h2 style="font-family: 'Playfair Display', serif; color: #c6a15b; text-align: center; margin-bottom: 2rem;">Contact {{ agent.name }}</h2>
+        <form method="POST" action="{{ url_for('contact_agent', agent_id=agent.id) }}" style="max-width: 600px; margin: 0 auto;">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="form-group">
+              <label for="name" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Name*</label>
+              <input type="text" id="name" name="name" required value="{% if session.get('user_name') %}{{ session.get('user_name') }}{% endif %}" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+            </div>
+            <div class="form-group">
+              <label for="email" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Email*</label>
+              <input type="email" id="email" name="email" required value="{% if session.get('user_email') %}{{ session.get('user_email') }}{% endif %}" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom: 1.5rem;">
+            <label for="phone" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Phone*</label>
+            <input type="tel" id="phone" name="phone" required value="{% if session.get('user_phone') %}{{ session.get('user_phone') }}{% endif %}" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+          </div>
+          <div class="form-group" style="margin-bottom: 2rem;">
+            <label for="message" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Message*</label>
+            <textarea id="message" name="message" required rows="4" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee; resize: vertical;"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+            <i class="fas fa-paper-plane"></i> Send Message to Agent
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>SASLuxury_OM</h3>
+        <p>Luxury redefined — your premier property partner in Oman.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+          <li><a href="{{ url_for('agents') }}">Agents</a></li>
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +968 2234 5678</li>
+          <li><i class="fas fa-envelope"></i> info@sasluxury.om</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+          <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>

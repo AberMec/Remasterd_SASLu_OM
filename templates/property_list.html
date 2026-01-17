@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Properties for Sale - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <li><a href="{{ url_for('sold_properties') }}">Sold</a></li>
+
+</head>
+<body>
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">SASLuxury_OM</a>
+      <ul class="nav-menu">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        <li><a href="{{ url_for('login') }}">Login</a></li>
+      </ul>
+    </div>
+  </header>
+  
+  <section class="page-content">
+  <div class="container">
+    <h1 class="page-title">Properties for Sale</h1>
+
+    <div class="properties-grid">
+      {% for property in properties %}
+      <div class="property-card {% if property['status'] == 'sold' %}sold{% endif %}">
+        <div class="property-image" 
+             style="background-image: url('{% if property.image_url %}{{ property.image_url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80{% endif %}')">
+          
+          {% if property['status'] == "sold" %}
+            <div class="sold-badge">SOLD</div>
+          {% else %}
+            <div class="property-badge">For Sale</div>
+          {% endif %}
+        </div>
+
+        <div class="property-info">
+          <div class="property-price">{{ property.price }} OMR</div>
+          <div class="property-title">{{ property.title }}</div>
+          <div class="property-location">
+            <i class="fas fa-map-marker-alt"></i> {{ property.location }}
+          </div>
+          <div class="property-features">
+            <div class="feature"><i class="fas fa-bed"></i> {{ property.bedrooms }} Beds</div>
+            <div class="feature"><i class="fas fa-bath"></i> {{ property.bathrooms }} Baths</div>
+            <div class="feature"><i class="fas fa-ruler-combined"></i> {{ property.area }} m²</div>
+          </div>
+          <a href="{{ url_for('property_detail', property_id=property.id) }}" 
+             class="btn btn-primary" style="width:100%;">View Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+  <footer class="footer">
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+  <!-- Chatbot -->
+  {% include "chatbot.html" %}
+</body>
+</html>

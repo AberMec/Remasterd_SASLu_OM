@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Our Agents - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">SASLuxury_OM</a>
+      <ul class="nav-menu">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero hero-video-section" id="hero" >
+    <video class="hero-bg-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=2000&q=80">
+      <source src="{{ url_for('static', filename='videos/agentsvideo.mp4') }}" type="video/mp4">
+          </video>
+          <div class="hero-content">
+      <h1>Meet Our <span class="highlight">Expert</span> Agents</h1>
+      <p>Professional real estate specialists dedicated to finding your perfect property in Oman</p>
+    </div>
+  </section>
+
+  <!-- AGENTS SECTION -->
+  <section class="featured-section">
+    <div class="section-title">
+      <h2>Our Professional Team</h2>
+      <p>Experienced agents with deep knowledge of Oman's luxury real estate market</p>
+    </div>
+    
+    <div class="properties-grid">
+      {% for agent in agents %}
+      <div class="property-card">
+<div class="agent-image"
+     style="background-image: url('{% if agent.photo_url %}{{ agent.photo_url }}{% else %}https://user-gen-media-assets.s3.amazonaws.com/seedream_images/0e74a67c-5824-4050-8869-cf560c7f543f.png{% endif %}');">  <div class="agent-badge">Certified Agent</div>
+        </div>
+        <div class="property-info">
+          <div class="property-title" style="font-size: 1.3rem; margin-bottom: 0.5rem;">{{ agent.name }}</div>
+          {% if agent.star_sas %}
+            <div class="property-location" style="color: #c6a15b; font-weight: 600; margin-bottom: 1rem;">
+                <i class="fas fa-star" style="color: #c6a15b;"></i> SAS Luxury Star {{ agent.star_sas }}
+            </div>
+          {% endif %}
+          <div class="property-features">
+            <div class="feature"><i class="fas fa-trophy"></i>{{ agent.experience or '2' }}+ Years</div>
+            <div class="feature"><i class="fas fa-language"></i>{{ agent.languages or 'Arabic' }}</div>
+          </div>
+          <div class="agent-bio" style="color: #aaa; margin: 1rem 0; line-height: 1.5; font-size: 0.9rem;">
+            {{ agent.bio or 'Dedicated real estate professional with extensive knowledge of Oman\'s luxury property market.' }}
+          </div>
+          <div class="agent-contact" style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <div style="color: #ccc; font-size: 0.9rem;">
+              <i class="fas fa-phone" style="color: #c6a15b;"></i> {{ agent.phone or '+968 XXX XXXX' }}
+            </div>
+            <div style="color: #ccc; font-size: 0.9rem;">
+              <i class="fas fa-envelope" style="color: #c6a15b;"></i> {{ agent.email or 'email@domain.com' }}
+            </div>
+          </div>
+          <a href="{{ url_for('agent_profile', agent_id=agent.id) }}" class="btn btn-primary" style="width:100%;">View Profile</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- BECOME AN AGENT SECTION -->
+  <section class="search-section" style="margin-top: 0;">
+    <div class="search-container">
+      <div style="text-align: center;">
+        <h2 style="font-family: 'Playfair Display', serif; color: #c6a15b; margin-bottom: 1rem;">Join Our Team</h2>
+        <p style="color: #ccc; margin-bottom: 2rem;">Interested in becoming a SASLuxury_OM agent? Join our network of elite real estate professionals.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem;">
+          <i class="fas fa-user-plus"></i> Register as Agent
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>SASLuxury_OM</h3>
+        <p>Luxury redefined — your premier property partner in Oman.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+          <li><a href="{{ url_for('agents') }}">Agents</a></li>
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +968 2234 5678</li>
+          <li><i class="fas fa-envelope"></i> info@sasluxury.om</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+          <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+  <!-- Chatbot -->
+  {% include "chatbot.html" %}
+</body>
+</html>

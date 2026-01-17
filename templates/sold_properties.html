@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sold Properties - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">SASLuxury_OM</a>
+      <ul class="nav-menu">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('sold_properties') }}" class="active">Sold</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- PAGE TITLE -->
+  <section class="page-header" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=80') center/cover no-repeat; padding: 6rem 0; text-align: center; color: white;">
+    <h1 style="font-family: 'Playfair Display', serif; font-size: 2.5rem;">Sold Properties</h1>
+    <p>Luxury homes successfully sold across Oman</p>
+  </section>
+
+  <!-- SOLD PROPERTIES GRID -->
+  <section class="page-content" style="background: #0a0a0a; padding: 4rem 0;">
+    <div class="container">
+      {% if properties|length == 0 %}
+        <p style="text-align: center; color: #ccc; font-size: 1.2rem;">No sold properties available yet.</p>
+      {% else %}
+        <div class="properties-grid">
+          {% for property in properties %}
+          <div class="property-card sold">
+            {% set image_url = property['image_url'] or 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80' %}
+            <div class="property-image" style="background-image: url('{{ image_url }}');">
+              <div class="sold-badge">SOLD</div>
+            </div>
+
+            <div class="property-info">
+              <div class="property-price">{{ property['sold_price'] or property['price'] }} OMR</div>
+              <div class="property-title">{{ property['title'] }}</div>
+              <div class="property-location">
+                <i class="fas fa-map-marker-alt"></i> {{ property['location'] }}
+              </div>
+              <div class="property-features">
+                <div class="feature"><i class="fas fa-bed"></i> {{ property['bedrooms'] }} Beds</div>
+                <div class="feature"><i class="fas fa-bath"></i> {{ property['bathrooms'] }} Baths</div>
+                <div class="feature"><i class="fas fa-ruler-combined"></i> {{ property['area'] }} m²</div>
+              </div>
+              <a href="{{ url_for('property_detail', property_id=property['id']) }}" 
+                 class="btn btn-secondary" style="width:100%;">View Details</a>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>SASLuxury_OM</h3>
+        <p>Luxury redefined — your premier property partner in Oman.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+          <li><a href="{{ url_for('sold_properties') }}">Sold</a></li>
+          <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +968 2234 5678</li>
+          <li><i class="fas fa-envelope"></i> info@sasluxury.om</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Us - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">SASLuxury_OM</a>
+      <ul class="nav-menu">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero" style="height: 50vh; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;">
+    <div class="hero-content">
+      <h1>Get In <span class="highlight">Touch</span></h1>
+      <p>Contact our luxury real estate specialists for personalized consultation</p>
+    </div>
+  </section>
+
+  <!-- MAIN CONTENT -->
+  <main style="padding: 4rem 0;">
+    <div class="container" style="max-width: 1200px; margin: 0 auto; padding: 0 2rem;">
+      
+      <!-- Contact Form & Info Grid -->
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 4rem;">
+        
+        <!-- Contact Form -->
+        <div class="contact-form-box" style="background: #1e1e1e; padding: 2.5rem; border-radius: 12px; border: 1px solid rgba(198,161,91,0.2);">
+          <h2 style="font-family: 'Playfair Display', serif; color: #c6a15b; margin-bottom: 2rem; text-align: center;">Send Us a Message</h2>
+          <form method="POST" action="{{ url_for('contact') }}">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+              <div class="form-group">
+                <label for="name" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Name*</label>
+                <input type="text" id="name" name="name" required value="{% if session.get('user_name') %}{{ session.get('user_name') }}{% endif %}" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+              </div>
+              <div class="form-group">
+                <label for="email" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Email*</label>
+                <input type="email" id="email" name="email" required value="{% if session.get('user_email') %}{{ session.get('user_email') }}{% endif %}" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+              <div class="form-group">
+                <label for="phone" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Phone*</label>
+                <input type="tel" id="phone" name="phone" required value="{% if session.get('user_phone') %}{{ session.get('user_phone') }}{% endif %}" style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+              </div>
+              <div class="form-group">
+                <label for="subject" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Subject*</label>
+                <select id="subject" name="subject" required style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee;">
+                  <option value="">Select Subject</option>
+                  <option value="property_inquiry">Property Inquiry</option>
+                  <option value="valuation_request">Property Valuation</option>
+                  <option value="agent_consultation">Agent Consultation</option>
+                  <option value="general_question">General Question</option>
+                  <option value="partnership">Partnership</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 2rem;">
+              <label for="message" style="display: block; color: #c6a15b; font-weight: 600; margin-bottom: 0.5rem;">Message*</label>
+              <textarea id="message" name="message" required rows="5" placeholder="Tell us about your real estate needs..." style="width: 100%; padding: 12px; background: #111; border: 1px solid #444; border-radius: 6px; color: #eee; resize: vertical;"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 15px; font-size: 1.1rem;">
+              <i class="fas fa-paper-plane"></i> Send Message
+            </button>
+          </form>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="contact-info" style="background: #1e1e1e; padding: 2.5rem; border-radius: 12px; border: 1px solid rgba(198,161,91,0.2);">
+          <h2 style="font-family: 'Playfair Display', serif; color: #c6a15b; margin-bottom: 2rem;">Contact Information</h2>
+          
+          <div style="margin-bottom: 2rem;">
+            <h3 style="color: #eee; margin-bottom: 1rem; font-size: 1.2rem;">Get in Touch</h3>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+              <div style="background: rgba(198,161,91,0.2); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-phone" style="color: #c6a15b;"></i>
+              </div>
+              <div>
+                <div style="color: #ccc; font-size: 0.9rem;">Phone</div>
+                <div style="color: #eee; font-weight: 600;">+968 2234 5678</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+              <div style="background: rgba(198,161,91,0.2); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-envelope" style="color: #c6a15b;"></i>
+              </div>
+              <div>
+                <div style="color: #ccc; font-size: 0.9rem;">Email</div>
+                <div style="color: #eee; font-weight: 600;">info@sasluxury.om</div>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <div style="background: rgba(198,161,91,0.2); width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-clock" style="color: #c6a15b;"></i>
+              </div>
+              <div>
+                <div style="color: #ccc; font-size: 0.9rem;">Business Hours</div>
+                <div style="color: #eee; font-weight: 600;">Sat-Thu: 8AM - 6PM</div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="color: #eee; margin-bottom: 1rem; font-size: 1.2rem;">Why Choose Us</h3>
+            <ul style="color: #ccc; line-height: 1.6; list-style: none; padding: 0;">
+              <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check" style="color: #c6a15b;"></i> Premium property portfolio
+              </li>
+              <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check" style="color: #c6a15b;"></i> Expert market knowledge
+              </li>
+              <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check" style="color: #c6a15b;"></i> Personalized service
+              </li>
+              <li style="margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="fas fa-check" style="color: #c6a15b;"></i> AI-powered valuations
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Map Section -->
+      <div class="contact-map" style="background: #1e1e1e; padding: 2.5rem; border-radius: 12px; border: 1px solid rgba(198,161,91,0.2);">
+        <h2 style="font-family: 'Playfair Display', serif; color: #c6a15b; text-align: center; margin-bottom: 2rem;">Visit Our Office</h2>
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d467400.0388352871!2d58.18622934999999!3d23.58589005!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3e8df9d2135361d1%3A0x74d0db1d2646d475!2sMuscat%2C%20Oman!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s" 
+                width="100%" height="400" style="border:0; border-radius: 8px;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>SASLuxury_OM</h3>
+        <p>Luxury redefined — your premier property partner in Oman.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+          <li><a href="{{ url_for('agents') }}">Agents</a></li>
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +968 2234 5678</li>
+          <li><i class="fas fa-envelope"></i> info@sasluxury.om</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+          <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+  <!-- Chatbot -->
+  {% include "chatbot.html" %}
+</body>
+</html>

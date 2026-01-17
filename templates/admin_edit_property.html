@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Edit Property - SASLuxury_OM Admin</title>
+
+  <!-- External Icons and Fonts -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    /* === Layout and Theme === */
+    .dashboard-content {
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: #1e1e1e;
+      border-radius: 12px;
+      border: 1px solid rgba(198,161,91,0.2);
+    }
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      color: #c6a15b;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    /* === Form Elements === */
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      display: block;
+      color: #c6a15b;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      background: #111;
+      border: 1px solid #444;
+      border-radius: 6px;
+      color: #eee;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #c6a15b;
+    }
+
+    /* === Buttons === */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      transition: all 0.3s ease;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: linear-gradient(135deg, #66bb6a, #4CAF50);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c6a15b, #a98847);
+      color: #111;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #e1c06a, #b9974a);
+    }
+
+    /* === Button Group Layout === */
+    .form-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: space-between;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-content">
+    <h2><i class="fas fa-edit"></i> Edit Property</h2>
+
+    <!-- === Property Edit Form === -->
+    <form method="POST">
+
+      <!-- Property Title -->
+      <div class="form-group">
+        <label>Title</label>
+        <input type="text" name="title" value="{{ property.title }}" required>
+      </div>
+
+      <!-- Property Location -->
+      <div class="form-group">
+        <label>Location</label>
+        <select name="location" required>
+          <option value="Muscat" {% if property.location == 'Muscat' %}selected{% endif %}>Muscat</option>
+                            <option value="Sur" {% if property.location == 'Sur' %}selected{% endif %}>Sur</option>
+                            <option value="Al Mouj" {% if property.location == 'Al Mouj' %}selected{% endif %}>Al Mouj</option>
+                            <option value="Barka" {% if property.location == 'Barka' %}selected{% endif %}>Barka</option>
+                            <option value="Nizwa" {% if property.location == 'Nizwa' %}selected{% endif %}>Nizwa</option>
+                            <option value="Musandam" {% if property.location == 'Musandam' %}selected{% endif %}>Musandam</option>
+                            <option value="Qurum" {% if property.location == 'Qurum' %}selected{% endif %}>Qurum</option>
+                            <option value="Khuwair" {% if property.location == 'Khuwair' %}selected{% endif %}>Khuwair</option>
+                            <option value="Mutrah" {% if property.location == 'Mutrah' %}selected{% endif %}>Mutrah</option>
+                            <option value="Ghubrah" {% if property.location == 'Ghubrah' %}selected{% endif %}>Ghubrah</option>
+                            <option value="Mawaleh" {% if property.location == 'Mawaleh' %}selected{% endif %}>Mawaleh</option>
+                            <option value="Seeb" {% if property.location == 'Seeb' %}selected{% endif %}>Seeb</option>
+                            <option value="Al Koudh" {% if property.location == 'Al Koudh' %}selected{% endif %}>Al Koudh</option>
+                            <option value="Maabilah" {% if property.location == 'Maabilah' %}selected{% endif %}>Maabilah</option>
+                            <option value="Bawshar" {% if property.location == 'Bawshar' %}selected{% endif %}>Bawshar</option>
+                            <option value="Al Amarat" {% if property.location == 'Al Amarat' %}selected{% endif %}>Al Amarat</option>
+                            <option value="Al Azaiba" {% if property.location == 'Al Azaiba' %}selected{% endif %}>Al Azaiba</option>
+                            <option value="Al Duqum" {% if property.location == 'Al Duqum' %}selected{% endif %}>Al Duqum</option>
+                            <option value="Salalah" {% if property.location == 'Salalah' %}selected{% endif %}>Salalah</option>
+                            <option value="Sohar" {% if property.location == 'Sohar' %}selected{% endif %}>Sohar</option>
+        </select>
+      </div>
+
+      <!-- Property Type -->
+      <div class="form-group">
+        <label>Type</label>
+        <select name="prop_type" required>
+          <option value="villa" {% if property['type'] == "villa" %}selected{% endif %}>Villa</option>
+          <option value="apartment" {% if property['type'] == "apartment" %}selected{% endif %}>Apartment</option>
+          <option value="townhouse" {% if property['type'] == "townhouse" %}selected{% endif %}>Townhouse</option>
+          <!--- <option value="commercial" {% if property['type'] == "commercial" %}selected{% endif %}>Commercial</option> !--->
+        </select>
+      </div>
+
+      <!-- Area in Square Meters -->
+      <div class="form-group">
+        <label>Area (m²)</label>
+        <input type="number" name="area" value="{{ property.area }}" step="0.1" required>
+      </div>
+
+      <!-- Bedrooms -->
+      <div class="form-group">
+        <label>Bedrooms</label>
+        <input type="number" name="bedrooms" value="{{ property.bedrooms }}" min="1" required>
+      </div>
+
+      <!-- Bathrooms -->
+      <div class="form-group">
+        <label>Bathrooms</label>
+        <input type="number" name="bathrooms" value="{{ property.bathrooms }}" min="1" required>
+      </div>
+
+      <!-- Price -->
+      <div class="form-group">
+        <label>Price (OMR)</label>
+        <input type="number" name="price" value="{{ property.price }}" step="1000" required>
+      </div>
+
+      <!-------------Here---------------->
+
+      <!-- Property Status (For Admin Approval or Sale) -->
+      <div class="form-group">
+        <label>Status</label>
+        <select name="status" required>
+          <option value="pending" {% if property.status == "pending" %}selected{% endif %}>Pending</option>
+          <option value="approved" {% if property.status == "approved" %}selected{% endif %}>Approved</option>
+          <option value="rejected" {% if property.status == "rejected" %}selected{% endif %}>Rejected</option>
+          <option value="sold" {% if property.status == "sold" %}selected{% endif %}>Sold</option>
+        </select>
+      </div>
+
+      <!-- Property Image URL -->
+      <div class="form-group">
+        <label>Image URL</label>
+        <input type="url" name="image_url" value="{{ property.image_url or '' }}" placeholder="https://example.com/image.jpg">
+      </div>
+
+      <!-- Property Description -->
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="4" required>{{ property.description }}</textarea>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="form-actions">
+        <a href="{{ url_for('admin_properties') }}" class="btn btn-primary">
+          <i class="fas fa-arrow-left"></i> Back to Properties
+        </a>
+        <button type="submit" class="btn btn-success">
+          <i class="fas fa-save"></i> Update Property
+        </button>
+      </div>
+
+    </form>
+  </div>
+</body>
+</html>

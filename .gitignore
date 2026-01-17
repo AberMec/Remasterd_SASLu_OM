@@ -1,0 +1,6 @@
+static/videos/
+.env
+.env
+.venv/
+*.mp4
+.DS_Store

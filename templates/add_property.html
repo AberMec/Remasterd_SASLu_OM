@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Property - SASLuxury_OM</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        /* ========================================
+           PROPERTY FEATURES STYLING
+           ======================================== */
+        
+        .features-container {
+            display: none;
+            margin: 2rem 0;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 12px;
+            padding: 2rem;
+            border-left: 4px solid #c6a15b;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.5s ease;
+            border: 1px solid rgba(198, 161, 91, 0.2);
+        }
+        
+        .features-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(198, 161, 91, 0.2);
+        }
+        
+        .features-header h2 {
+            font-family: 'Playfair Display', serif;
+            color: #c6a15b;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .features-header h2 i {
+            color: #c6a15b;
+            font-size: 1.4rem;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            width: 100%;
+        }
+        
+        .feature-card {
+            background: #1e1e1e;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid rgba(198, 161, 91, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(198, 161, 91, 0.25);
+            border-color: #c6a15b;
+        }
+        
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, #c6a15b, #a98847);
+        }
+        
+        .feature-card label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #c6a15b;
+            font-family: 'Poppins', sans-serif;
+        }
+        
+        .feature-card label i {
+            color: #c6a15b;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .feature-card input,
+        .feature-card select {
+            width: 100%;
+            padding: 0.8rem;
+            background: #111;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #eee;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card input:focus,
+        .feature-card select:focus {
+            outline: none;
+            border-color: #c6a15b;
+            box-shadow: 0 0 0 3px rgba(198, 161, 91, 0.1);
+            background: #1a1a1a;
+        }
+        
+        .feature-card input::placeholder {
+            color: #666;
+            opacity: 0.7;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* Enhanced AI Estimate Box */
+        .ai-estimate-box {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 2px solid #c6a15b;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            animation: slideIn 0.5s ease;
+        }
+        
+        .ai-estimate-box h3 {
+            margin-top: 0;
+            margin-bottom: 1rem;
+            color: #c6a15b;
+            font-family: 'Playfair Display', serif;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ai-estimate-box h3 i {
+            color: #c6a15b;
+        }
+        
+        .estimate-price {
+            font-size: 1.5rem;
+            color: #c6a15b !important;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        
+        .ai-estimate-box p:last-child {
+            color: #aaa;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* Form Actions Enhancement */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(198, 161, 91, 0.2);
+        }
+        
+        .btn {
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #c6a15b, #a98847);
+            color: #111;
+        }
+        
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #e1c06a, #b9974a);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(198, 161, 91, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #444, #333);
+            color: #eee;
+            border: 1px solid #666;
+        }
+        
+        .btn-secondary:hover {
+            background: linear-gradient(135deg, #555, #444);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .features-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .features-container {
+                padding: 1.5rem;
+            }
+        }
+        
+        /* Remove old inline styling */
+        #apartmentFeatures.form-row,
+        #villaFeatures.form-row,
+        #townhouseFeatures.form-row,
+        #commercialFeatures.form-row {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Agent Panel</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('agent_dashboard') }}"><i class="fas fa-home"></i> Dashboard</a>
+                <a href="{{ url_for('add_property') }}" class="active"><i class="fas fa-plus"></i> Add Property</a>
+                <a href="{{ url_for('agent_properties') }}"><i class="fas fa-building"></i> My Properties</a>
+                <a href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt"></i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="dashboard-content">
+            <div class="dashboard-header">
+                <h1>Add New Property</h1>
+                <p class="dashboard-subtitle">Complete the form to add your property listing</p>
+            </div>
+
+            <div class="form-container">
+                {% if ai_estimate %}
+                <div class="ai-estimate-box">
+                    <h3><i class="fas fa-robot"></i> AI Price Estimation</h3>
+                    <p class="estimate-price">💡 Suggested Price: <b>{{ ai_estimate }} OMR</b> (±10%)</p>
+                    <p>Based on property features and Oman market data</p>
+                </div>
+                {% endif %}
+
+                <form method="POST" action="{{ url_for('add_property') }}" class="property-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-home"></i> Property Title</label>
+                            <input type="text" name="title" required placeholder="e.g., Luxury Beachfront Villa" value="{{ title or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                            <select name="location" id="locationSelect" required>
+                                <option value="">Select Location</option>
+                                <option value="Muscat">Muscat</option>
+                                <option value="Sur">Sur</option>
+                                <option value="Al Mouj">Al Mouj</option>
+                                <option value="Barka">Barka</option>
+                                <option value="Nizwa">Nizwa</option>
+                                <option value="Musandam">Musandam</option>
+                                <option value="Qurum">Qurum</option>
+                                <option value="Khuwair">Khuwair</option>
+                                <option value="Mutrah">Mutrah</option>
+                                <option value="Ghubrah">Ghubrah</option>
+                                <option value="Mawaleh">Mawaleh</option>
+                                <option value="Seeb">Seeb</option>
+                                <option value="Al Koudh">Al Koudh</option>
+                                <option value="Maabilah">Maabilah</option>
+                                <option value="Bawshar">Bawshar</option>
+                                <option value="Al Amarat">Al Amarat</option>
+                                <option value="Al Azaiba">Al Azaiba</option>
+                                <option value="Al Duqum">Al Duqum</option>
+                                <option value="Salalah">Salalah</option>
+                                <option value="Sohar">Sohar</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-building"></i> Property Type</label>
+                            <select id="propType" name="prop_type" required>
+                                <option value="">Select Property Type</option>
+                                <option value="villa" {% if prop_type=='villa' %}selected{% endif %}>Villa</option>
+                                <option value="apartment" {% if prop_type=='apartment' %}selected{% endif %}>Apartment</option>
+                                <option value="townhouse" {% if prop_type=='townhouse' %}selected{% endif %}>Townhouse</option>
+                                <option value="commercial" {% if prop_type=='commercial' %}selected{% endif %}>Commercial Building</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-ruler-combined"></i> Area (m²)</label>
+                            <input type="number" name="area" required placeholder="350" value="{{ area or '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-bed"></i> Bedrooms</label>
+                            <input type="number" name="bedrooms" required placeholder="4" value="{{ bedrooms or '' }}">
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-bath"></i> Bathrooms</label>
+                            <input type="number" name="bathrooms" required placeholder="3" value="{{ bathrooms or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-dollar-sign"></i> Price (OMR)</label>
+                            <input type="number" name="price" required placeholder="450000" value="{{ ai_estimate or price or '' }}">
+                        </div>
+                    </div>
+
+                    <!-- ================================================================ -->
+                    <!-- ================= PROPERTY TYPE FEATURES (NEW) ================= -->
+                    <!-- ================================================================ -->
+
+                    <!-- Apartment Features -->
+                    <div class="features-container" id="apartmentFeatures">
+                        <div class="features-header">
+                            <h2><i class="fas fa-building"></i> Apartment Features</h2>
+                            <p>Specify the unique characteristics of this apartment</p>
+                        </div>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <label><i class="fas fa-layer-group"></i> Floor Number</label>
+                                <input type="number" name="apartment_floors" placeholder="5" max="20" value="{{ apartment_floors or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-elevator"></i> Number of Elevators</label>
+                                <input type="number" name="apartment_elevators" placeholder="1" max="6" value="{{ apartment_elevators or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-building"></i> Apartment Type</label>
+                                <select name="apartment_unit_type">
+                                    <option value="">Select Unit Type</option>
+                                    <option value="Standard" {{ 'selected' if apartment_unit_type == 'Standard' else '' }}>Standard</option>
+                                    <option value="Penthouse" {{ 'selected' if apartment_unit_type == 'Penthouse' else '' }}>Penthouse</option>
+                                    <option value="Duplex" {{ 'selected' if apartment_unit_type == 'Duplex' else '' }}>Duplex</option>
+                                    <option value="Roof" {{ 'selected' if apartment_unit_type == 'Roof' else '' }}>Roof</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-parking"></i> Covered Parking</label>
+                                <select name="apartment_covered_parking">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if apartment_covered_parking == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if apartment_covered_parking == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-eye"></i> Apartment View</label>
+                                <select name="apartment_view">
+                                    <option value="">Select View</option>
+                                    <option value="City" {{ 'selected' if apartment_view == 'City' else '' }}>City View</option>
+                                    <option value="Garden" {{ 'selected' if apartment_view == 'Garden' else '' }}>Garden View</option>
+                                    <option value="Community" {{ 'selected' if apartment_view == 'Community' else '' }}>Community View</option>
+                                    <option value="Sea" {{ 'selected' if apartment_view == 'Sea' else '' }}>Sea View</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-compass"></i> Services Distance (KM)</label>
+                                <input type="number" name="apartment_services_distance" placeholder="2.5" max="30" value="{{ apartment_services_distance or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-fire"></i> Fire Alarm</label>
+                                <select name="apartment_fire_alarm">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if apartment_fire_alarm == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if apartment_fire_alarm == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-video"></i> CCTV</label>
+                                <select name="apartment_cctv">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if apartment_cctv == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if apartment_cctv == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-shield-alt"></i> Security Guard</label>
+                                <select name="apartment_security">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if apartment_security == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if apartment_security == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Villa Features -->
+                    <div class="features-container" id="villaFeatures">
+                        <div class="features-header">
+                            <h2><i class="fas fa-house-user"></i> Villa Features</h2>
+                            <p>Specify the unique characteristics of this villa</p>
+                        </div>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <label><i class="fas fa-layer-group"></i> Number of Floors</label>
+                                <input type="number" name="villa_floors" placeholder="2" max="4" value="{{ villa_floors or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-eye"></i> Villa View</label>
+                                <select name="villa_view">
+                                    <option value="">Select View</option>
+                                    <option value="City" {{ 'selected' if villa_view == 'City' else '' }}>City View</option>
+                                    <option value="Garden" {{ 'selected' if villa_view == 'Garden' else '' }}>Garden View</option>
+                                    <option value="Community" {{ 'selected' if villa_view == 'Community' else '' }}>Community View</option>
+                                    <option value="Sea" {{ 'selected' if villa_view == 'Sea' else '' }}>Sea View</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-compass"></i> Services Distance (KM)</label>
+                                <input type="number" name="villa_services_distance" placeholder="2.5" max="30" value="{{ villa_services_distance or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-shield-alt"></i> Private Garden</label>
+                                <select name="villa_private_garden">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if villa_private_garden == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if villa_private_garden == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-swimming-pool"></i> Private Swimming Pool</label>
+                                <select name="villa_private_swimming_pool">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if villa_private_swimming_pool == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if villa_private_swimming_pool == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-couch"></i> Outdoor Majlis</label>
+                                <select name="villa_outdoor_majlis">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if villa_outdoor_majlis == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if villa_outdoor_majlis == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-parking"></i> Covered Parking</label>
+                                <select name="villa_covered_parking">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if villa_covered_parking == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if villa_covered_parking == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-box"></i> Storage Room</label>
+                                <select name="villa_storage_room">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if villa_storage_room == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if villa_storage_room == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-shield-alt"></i> CCTV / Alarm System</label>
+                                <select name="villa_cctv_alarm_system">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if villa_cctv_alarm_system == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if villa_cctv_alarm_system == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Townhouse Features -->
+                    <div class="features-container" id="townhouseFeatures">
+                        <div class="features-header">
+                            <h2><i class="fas fa-home"></i> Townhouse Features</h2>
+                            <p>Specify the unique characteristics of this townhouse</p>
+                        </div>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <label><i class="fas fa-layer-group"></i> Number of Floors</label>
+                                <input type="number" name="townhouse_floors" placeholder="2" max="4" value="{{ townhouse_floors or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-eye"></i> Townhouse View</label>
+                                <select name="townhouse_view">
+                                    <option value="">Select View</option>
+                                    <option value="City" {{ 'selected' if townhouse_view == 'City' else '' }}>City View</option>
+                                    <option value="Garden" {{ 'selected' if townhouse_view == 'Garden' else '' }}>Garden View</option>
+                                    <option value="Community" {{ 'selected' if townhouse_view == 'Community' else '' }}>Community View</option>
+                                    <option value="Sea" {{ 'selected' if townhouse_view == 'Sea' else '' }}>Sea View</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-compass"></i> Services Distance (KM)</label>
+                                <input type="number" name="townhouse_services_distance" placeholder="2.5" max="30" value="{{ townhouse_services_distance or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-tree"></i> Backyard</label>
+                                <select name="townhouse_backyard">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if townhouse_backyard == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if townhouse_backyard == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-parking"></i> Covered Parking</label>
+                                <select name="townhouse_covered_parking">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if townhouse_covered_parking == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if townhouse_covered_parking == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-box"></i> Storage Room</label>
+                                <select name="townhouse_storage_room">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if townhouse_storage_room == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if townhouse_storage_room == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-shield-alt"></i> CCTV / Alarm System</label>
+                                <select name="townhouse_cctv_alarm_system">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if townhouse_cctv_alarm_system == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if townhouse_cctv_alarm_system == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Commercial Building Features -->
+                    <div class="features-container" id="commercialFeatures">
+                        <div class="features-header">
+                            <h2><i class="fas fa-building"></i> Commercial Building Features</h2>
+                            <p>Specify the unique characteristics of this commercial property</p>
+                        </div>
+                        <div class="features-grid">
+                            <div class="feature-card">
+                                <label><i class="fas fa-layer-group"></i> Floor Number</label>
+                                <input type="number" name="commercial_floor_number" placeholder="5" max="20" value="{{ commercial_floor_number or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-eye"></i> Commercial Building View</label>
+                                <select name="commercial_building_view">
+                                    <option value="">Select View</option>
+                                    <option value="City" {{ 'selected' if commercial_building_view == 'City' else '' }}>City View</option>
+                                    <option value="Garden" {{ 'selected' if commercial_building_view == 'Garden' else '' }}>Garden View</option>
+                                    <option value="Sea" {{ 'selected' if commercial_building_view == 'Sea' else '' }}>Sea View</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-elevator"></i> Number of Elevators</label>
+                                <input type="number" name="commercial_elevators" placeholder="2" max="6" value="{{ commercial_elevators or '' }}">
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-door-open"></i> Reception Area</label>
+                                <select name="commercial_reception_area">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if commercial_reception_area == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if commercial_reception_area == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-wifi"></i> Internet Speed</label>
+                                <select name="commercial_internet_speed">
+                                    <option value="">Select Option</option>
+                                    <option value="2G" {{ 'selected' if commercial_internet_speed == '2G' else '' }}>2G</option>
+                                    <option value="3G" {{ 'selected' if commercial_internet_speed == '3G' else '' }}>3G</option>
+                                    <option value="4G" {{ 'selected' if commercial_internet_speed == '4G' else '' }}>4G</option>
+                                    <option value="5G" {{ 'selected' if commercial_internet_speed == '5G' else '' }}>5G</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-parking"></i> Staff Parking</label>
+                                <select name="commercial_staff_parking">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if commercial_staff_parking == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if commercial_staff_parking == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-parking"></i> Visitor Parking</label>
+                                <select name="commercial_visitor_parking">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if commercial_visitor_parking == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if commercial_visitor_parking == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-fire"></i> Fire Alarm</label>
+                                <select name="commercial_fire_alarm">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if commercial_fire_alarm == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if commercial_fire_alarm == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                            
+                            <div class="feature-card">
+                                <label><i class="fas fa-shield-alt"></i> CCTV / Security Guard</label>
+                                <select name="commercial_security">
+                                    <option value="">Select Option</option>
+                                    <option value="Yes" {{ 'selected' if commercial_security == 'Yes' else '' }}>Yes</option>
+                                    <option value="No" {{ 'selected' if commercial_security == 'No' else '' }}>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================================================================ -->
+                    <!-- ================= PROPERTY TYPE FEATURES (NEW) ================= -->
+                    <!-- ================================================================ -->
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label><i class="fas fa-align-left"></i> Description</label>
+                            <textarea name="description" rows="5" placeholder="Describe the property...">{{ description or '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" name="action" value="estimate" class="btn btn-secondary">
+                            <i class="fas fa-robot"></i> Get AI Estimate
+                        </button>
+                        <button type="submit" name="action" value="save" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Save Property
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+<script>
+  function toggleFeatures() {
+    const type = document.getElementById('propType').value;
+    ['apartment','villa','townhouse','commercial'].forEach(t => {
+      const container = document.getElementById(t + 'Features');
+      if (container) {
+        container.style.display = 'none';
+      }
+    });
+    if(type) {
+      const selected = document.getElementById(type + 'Features');
+      if (selected) {
+        selected.style.display = 'block';
+      }
+    }
+  }
+  
+  //page load
+  document.addEventListener('DOMContentLoaded', toggleFeatures);
+  
+  //changing property type
+  document.getElementById('propType').addEventListener('change', toggleFeatures);
+</script> 
+
+</body>
+
+</html>

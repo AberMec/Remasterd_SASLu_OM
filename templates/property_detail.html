@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ property.title }} - SASLuxury_OM</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- LEAFLET MAP CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    /* Page Background */
+    body {
+      background: #0a0a0a;
+      color: #e0e0e0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Property Detail Section */
+    .property-detail {
+      padding: 4rem 2rem;
+      background: #0a0a0a;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: start;
+    }
+
+    /* Property Images Container */
+    .detail-images {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .property-image-container {
+      position: relative;
+      margin-top: 20px; /* Move image down */
+    }
+
+    .detail-images img {
+      width: 100%;
+      height: 450px;
+      object-fit: cover;
+      border-radius: 15px;
+      border: 1px solid #333;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Location Badge on Image */
+    .image-location-badge {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(198, 161, 91, 0.95);
+      color: #1a1a1a;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    /* Map Container (Left side under image) */
+    .map-container-left {
+      margin-top: 2rem; /* Space between image and map */
+      padding: 1.5rem;
+      background: #1e1e1e;
+      border-radius: 15px;
+      border: 1px solid #333;
+    }
+
+    .map-container-left h3 {
+      color: #c6a15b;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .map-container-left h3 i {
+      color: #c6a15b;
+    }
+
+    /* Property Info */
+    .detail-info h1 {
+      font-family: 'Playfair Display', serif;
+      color: #c6a15b;
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-location {
+      color: #b0b0b0;
+      font-size: 1.1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-location i {
+      color: #c6a15b;
+    }
+
+    .detail-price {
+      color: #c6a15b;
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+    }
+
+    /* Basic Features Grid */
+    .detail-features {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      border: 1px solid #333;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #e0e0e0;
+      font-size: 1rem;
+    }
+
+    .feature-item i {
+      color: #c6a15b;
+      font-size: 1.1rem;
+      width: 20px;
+    }
+
+    /* Property Type Specific Features */
+    .property-type-features {
+      margin: 2.5rem 0;
+      padding: 2rem;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      border-radius: 15px;
+      border: 1px solid rgba(198, 161, 91, 0.2);
+      border-left: 4px solid #c6a15b;
+    }
+
+    .property-type-features h3 {
+      color: #c6a15b;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .property-type-features h3 i {
+      color: #c6a15b;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      padding: 1.2rem;
+      border-radius: 10px;
+      border: 1px solid #333;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-3px);
+      border-color: #c6a15b;
+      box-shadow: 0 5px 15px rgba(198, 161, 91, 0.2);
+    }
+
+    .feature-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+      color: #c6a15b;
+    }
+
+    .feature-label i {
+      color: #c6a15b;
+      font-size: 1rem;
+      width: 20px;
+      text-align: center;
+    }
+
+    .feature-value {
+      color: #e0e0e0;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .feature-value.yes {
+      color: #28a745;
+    }
+
+    .feature-value.no {
+      color: #dc3545;
+    }
+
+    /* Description */
+    .detail-description {
+      margin-bottom: 2.5rem;
+    }
+
+    .detail-description h3 {
+      font-family: 'Playfair Display', serif;
+      color: #c6a15b;
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .detail-description p {
+      color: #b0b0b0;
+      line-height: 1.7;
+      font-size: 1.05rem;
+    }
+
+    /* Map Styling */
+    #propertyMap {
+      width: 100%;
+      height: 350px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+      border: 1px solid #333;
+    }
+
+    /* Location Info */
+    .location-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: rgba(198, 161, 91, 0.1);
+      border-radius: 12px;
+      border-left: 4px solid #c6a15b;
+    }
+
+    .location-info i {
+      color: #c6a15b;
+      font-size: 1.5rem;
+      min-width: 30px;
+    }
+
+    .location-details {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .location-details .location-name {
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: #ffffff;
+      font-family: 'Playfair Display', serif;
+    }
+
+    .location-details .location-coordinates {
+      font-size: 0.9rem;
+      color: #b0b0b0;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    /* Inquiry Form */
+    .inquiry-form {
+      margin-top: 2.5rem;
+      padding: 2rem;
+      background: #1e1e1e;
+      border-radius: 15px;
+      border: 1px solid #333;
+    }
+
+    .inquiry-form h3 {
+      color: #c6a15b;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: #2a2a2a;
+      border: 1px solid #444;
+      border-radius: 8px;
+      color: #e0e0e0;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1rem;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #c6a15b;
+      box-shadow: 0 0 0 2px rgba(198, 161, 91, 0.2);
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+      
+      .detail-images img {
+        height: 400px;
+      }
+      
+      .map-container-left {
+        margin-top: 1.5rem;
+      }
+      
+      .features-grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
+      .property-detail {
+        padding: 2rem 1rem;
+      }
+      
+      .detail-features {
+        grid-template-columns: 1fr;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .detail-info h1 {
+        font-size: 2rem;
+      }
+      
+      .detail-price {
+        font-size: 1.8rem;
+      }
+      
+      .detail-images img {
+        height: 300px;
+      }
+      
+      #propertyMap {
+        height: 300px;
+      }
+      
+      .property-type-features {
+        padding: 1.5rem;
+      }
+    }
+
+    /* Leaflet Map Customization */
+    .leaflet-popup-content {
+      font-family: 'Poppins', sans-serif;
+    }
+
+    .leaflet-popup-content-wrapper {
+      background: #1e1e1e;
+      color: #e0e0e0;
+      border-radius: 8px;
+      border: 1px solid #333;
+    }
+
+    .leaflet-popup-tip {
+      background: #1e1e1e;
+    }
+
+    .leaflet-control-zoom a {
+      background: #2a2a2a;
+      color: #e0e0e0;
+      border: 1px solid #444;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: #333;
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo">SASLuxury_OM</a>
+      <ul class="nav-menu">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+
+  <section class="property-detail">
+    <div class="container">
+      <div class="detail-grid">
+        <!-- Left Column: Image + Map -->
+        <div class="detail-images">
+          <div class="property-image-container">
+            <div class="image-location-badge">
+              <i class="fas fa-map-marker-alt"></i>
+              {{ property.location }}
+            </div>
+            <img src="{{ property.image_url or 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80' }}" alt="{{ property.title }}">
+          </div>
+          
+          <!-- Map on left side under image -->
+          <div class="map-container-left">
+            <h3><i class="fas fa-map-marked-alt"></i> Location Map</h3>
+            
+            <div class="location-info">
+              <i class="fas fa-location-dot"></i>
+              <div class="location-details">
+                <div class="location-name">{{ property.location }}</div>
+                <div class="location-coordinates" id="coords-display">
+                  <i class="fas fa-map-pin"></i> Loading location...
+                </div>
+              </div>
+            </div>
+
+            <div id="propertyMap"></div>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+              <a href="#" id="googleMapsLink" target="_blank" style="color: #c6a15b; text-decoration: none; font-weight: 600;">
+                <i class="fas fa-external-link-alt"></i> Open in Google Maps
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Property Details -->
+        <div class="detail-info">
+          <h1>{{ property.title }}</h1>
+          <p class="detail-location"><i class="fas fa-map-marker-alt"></i> {{ property.location }}</p>
+          <p class="detail-price">{{ property.price }} OMR</p>
+
+          <div class="detail-features">
+            <div class="feature-item"><i class="fas fa-bed"></i> {{ property.bedrooms }} Bedrooms</div>
+            <div class="feature-item"><i class="fas fa-bath"></i> {{ property.bathrooms }} Bathrooms</div>
+            <div class="feature-item"><i class="fas fa-ruler-combined"></i> {{ property.area }} m²</div>
+            <div class="feature-item"><i class="fas fa-home"></i> {{ property.type|title }}</div>
+          </div>
+
+          <!-- Property Type Specific Features -->
+          <div class="property-type-features">
+            {% if property.type == 'apartment' %}
+            <h3><i class="fas fa-building"></i> Apartment Features</h3>
+            <div class="features-grid">
+              {% if property.apartment_floors %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-layer-group"></i> Floor Number</div>
+                <div class="feature-value">{{ property.apartment_floors }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_unit_type %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-home"></i> Apartment Type</div>
+                <div class="feature-value">{{ property.apartment_unit_type }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_view %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-eye"></i> View</div>
+                <div class="feature-value">{{ property.apartment_view }} View</div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_elevators %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-elevator"></i> Elevators</div>
+                <div class="feature-value">{{ property.apartment_elevators }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_covered_parking %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-parking"></i> Covered Parking</div>
+                <div class="feature-value {% if property.apartment_covered_parking == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.apartment_covered_parking }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_services_distance %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-compass"></i> Services Distance</div>
+                <div class="feature-value">{{ property.apartment_services_distance }} KM</div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_fire_alarm %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-fire"></i> Fire Alarm</div>
+                <div class="feature-value {% if property.apartment_fire_alarm == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.apartment_fire_alarm }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_cctv %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-video"></i> CCTV</div>
+                <div class="feature-value {% if property.apartment_cctv == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.apartment_cctv }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.apartment_security %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-shield-alt"></i> Security Guard</div>
+                <div class="feature-value {% if property.apartment_security == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.apartment_security }}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            
+            {% elif property.type|lower == 'villa' %}
+            <h3><i class="fas fa-house-user"></i> Villa Features</h3>
+            <div class="features-grid">
+              {% if property.villa_floors %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-layer-group"></i> Floors</div>
+                <div class="feature-value">{{ property.villa_floors }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_view %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-eye"></i> View</div>
+                <div class="feature-value">{{ property.villa_view }} View</div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_private_garden %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-shield-alt"></i> Private Garden</div>
+                <div class="feature-value {% if property.villa_private_garden == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.villa_private_garden or   'No' }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_private_swimming_pool %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-swimming-pool"></i> Private Pool</div>
+                <div class="feature-value {% if property.villa_private_swimming_pool == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.villa_private_swimming_pool }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_outdoor_majlis %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-couch"></i> Outdoor Majlis</div>
+                <div class="feature-value {% if property.villa_outdoor_majlis == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.villa_outdoor_majlis }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_covered_parking %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-parking"></i> Covered Parking</div>
+                <div class="feature-value {% if property.villa_covered_parking == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.villa_covered_parking }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_storage_room %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-box"></i> Storage Room</div>
+                <div class="feature-value {% if property.villa_storage_room == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.villa_storage_room }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_cctv_alarm_system %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-shield-alt"></i> CCTV / Alarm</div>
+                <div class="feature-value {% if property.villa_cctv_alarm_system == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.villa_cctv_alarm_system }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.villa_services_distance %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-compass"></i> Services Distance</div>
+                <div class="feature-value">{{ property.villa_services_distance }} KM</div>
+              </div>
+              {% endif %}
+            </div>
+            
+            {% elif property.type == 'townhouse' %}
+            <h3><i class="fas fa-home"></i> Townhouse Features</h3>
+            <div class="features-grid">
+              {% if property.townhouse_floors %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-layer-group"></i> Floors</div>
+                <div class="feature-value">{{ property.townhouse_floors }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.townhouse_view %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-eye"></i> View</div>
+                <div class="feature-value">{{ property.townhouse_view }} View</div>
+              </div>
+              {% endif %}
+              
+              {% if property.townhouse_backyard %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-tree"></i> Backyard</div>
+                <div class="feature-value {% if property.townhouse_backyard == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.townhouse_backyard }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.townhouse_covered_parking %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-parking"></i> Covered Parking</div>
+                <div class="feature-value {% if property.townhouse_covered_parking == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.townhouse_covered_parking }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.townhouse_storage_room %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-box"></i> Storage Room</div>
+                <div class="feature-value {% if property.townhouse_storage_room == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.townhouse_storage_room }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.townhouse_cctv_alarm_system %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-shield-alt"></i> CCTV / Alarm</div>
+                <div class="feature-value {% if property.townhouse_cctv_alarm_system == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.townhouse_cctv_alarm_system }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.townhouse_services_distance %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-compass"></i> Services Distance</div>
+                <div class="feature-value">{{ property.townhouse_services_distance }} KM</div>
+              </div>
+              {% endif %}
+            </div>
+            
+            {% elif property.type == 'commercial' %}
+            <h3><i class="fas fa-building"></i> Commercial Features</h3>
+            <div class="features-grid">
+              {% if property.commercial_floor_number %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-layer-group"></i> Floor Number</div>
+                <div class="feature-value">{{ property.commercial_floor_number }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_building_view %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-eye"></i> View</div>
+                <div class="feature-value">{{ property.commercial_building_view }} View</div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_elevators %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-elevator"></i> Elevators</div>
+                <div class="feature-value">{{ property.commercial_elevators }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_reception_area %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-door-open"></i> Reception Area</div>
+                <div class="feature-value {% if property.commercial_reception_area == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.commercial_reception_area }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_internet_speed %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-wifi"></i> Internet Speed</div>
+                <div class="feature-value">{{ property.commercial_internet_speed }}</div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_staff_parking %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-parking"></i> Staff Parking</div>
+                <div class="feature-value {% if property.commercial_staff_parking == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.commercial_staff_parking }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_visitor_parking %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-parking"></i> Visitor Parking</div>
+                <div class="feature-value {% if property.commercial_visitor_parking == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.commercial_visitor_parking }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_fire_alarm %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-fire"></i> Fire Alarm</div>
+                <div class="feature-value {% if property.commercial_fire_alarm == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.commercial_fire_alarm }}
+                </div>
+              </div>
+              {% endif %}
+              
+              {% if property.commercial_security %}
+              <div class="feature-card">
+                <div class="feature-label"><i class="fas fa-shield-alt"></i> CCTV / Security</div>
+                <div class="feature-value {% if property.commercial_security == 'Yes' %}yes{% else %}no{% endif %}">
+                  {{ property.commercial_security }}
+                </div>
+              </div>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="detail-description">
+            <h3>Property Description</h3>
+            <p>{{ property.description | replace('\n', '<br>') | safe }}</p>
+          </div>
+
+          <div class="inquiry-form">
+            <h3>Interested in this Property?</h3>
+            <p style="color: #b0b0b0; margin-bottom: 1.5rem;">Contact us for more information or to schedule a viewing</p>
+            <form method="POST" action="{{ url_for('send_inquiry', property_id=property.id) }}">
+              <div class="form-group">
+                <input type="text" name="name" required placeholder="Your Full Name">
+              </div>
+              <div class="form-group">
+                <input type="email" name="email" required placeholder="Your Email Address">
+              </div>
+              <div class="form-group">
+                <input type="tel" name="phone" placeholder="Your Phone Number (Optional)">
+              </div>
+              <div class="form-group">
+                <textarea name="message" rows="4" required placeholder="Tell us about your interest in this property..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Send Inquiry</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-section">
+        <h3>SASLuxury_OM</h3>
+        <p>Luxury redefined — your premier property partner in Oman.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+          <li><a href="{{ url_for('agents') }}">Agents</a></li>
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +968 2234 5678</li>
+          <li><i class="fas fa-envelope"></i> info@sasluxury.om</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+          <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Chatbot -->
+  {% include "chatbot.html" %}
+
+  <!-- LEAFLET MAP LIBRARY -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+  <script>
+    // ---------------------- PROPERTY DATA ----------------------
+    const propertyLocation = "{{ property.location }}";
+    const propertyTitle = "{{ property.title }}";
+
+    // Corrected coordinates for map display (more precise)
+    const locationCoordinates = {
+      'Muscat': { lat: 23.6150, lng: 58.5920 },
+      'Sur': { lat: 22.5700, lng: 59.5289 },
+      'Al Mouj': { lat: 23.6469, lng: 58.2416 },
+      'Barka': { lat: 23.7058, lng: 57.8850 },
+      'Nizwa': { lat: 22.9167, lng: 57.5333 },
+      'Musandam': { lat: 26.2000, lng: 56.2500 },
+      'Qurum': { lat: 23.6144, lng: 58.4756 },
+      'Khuwair': { lat: 23.6039, lng: 58.4281 },
+      'Mutrah': { lat: 23.6150, lng: 58.5639 },
+      'Ghubrah': { lat: 23.6030, lng: 58.3870 },
+      'Mawaleh': { lat: 23.6055, lng: 58.2289 },
+      'Seeb': { lat: 23.6802, lng: 58.1825 },
+      'Al Koudh': { lat: 23.5603, lng: 58.1336 },
+      'Maabilah': { lat: 23.5967, lng: 58.1206 },
+      'Bawshar': { lat: 23.5719, lng: 58.4084 },
+      'Al Amarat': { lat: 23.4946, lng: 58.5581 },
+      'Al Azaiba': { lat: 23.6016, lng: 58.3673 },
+      'Al Duqum': { lat: 19.6600, lng: 57.7000 },
+      'Salalah': { lat: 17.0190, lng: 54.0897 },
+      'Sohar': { lat: 24.3643, lng: 56.7468 }
+    };
+
+    // Working Google Maps links
+    const locationLinks = {
+      'Muscat': 'https://www.google.com/maps/place/Muscat,+Oman/@23.615000,58.592000,14z',
+      'Sur': 'https://www.google.com/maps/place/Sur,+Oman/@22.570000,59.528900,14z',
+      'Al Mouj': 'https://www.google.com/maps/place/Al+Mouj+Muscat/@23.646900,58.241600,16z',
+      'Barka': 'https://www.google.com/maps/place/Barka,+Oman/@23.705800,57.885000,14z',
+      'Nizwa': 'https://www.google.com/maps/place/Nizwa,+Oman/@22.916700,57.533300,14z',
+      'Musandam': 'https://www.google.com/maps/place/Musandam,+Oman/@26.200000,56.250000,12z',
+      'Qurum': 'https://www.google.com/maps/place/Qurum,+Muscat,+Oman/@23.614400,58.475600,16z',
+      'Khuwair': 'https://www.google.com/maps/place/Khuwair,+Muscat,+Oman/@23.603900,58.428100,16z',
+      'Mutrah': 'https://www.google.com/maps/place/Mutrah,+Muscat,+Oman/@23.615000,58.563900,16z',
+      'Ghubrah': 'https://www.google.com/maps/place/Ghubrah,+Muscat,+Oman/@23.603000,58.387000,16z',
+      'Mawaleh': 'https://www.google.com/maps/place/Mawaleh,+Muscat,+Oman/@23.605500,58.228900,16z',
+      'Seeb': 'https://www.google.com/maps/place/Seeb,+Oman/@23.680200,58.182500,14z',
+      'Al Koudh': 'https://www.google.com/maps/place/Al+Koudh,+Muscat,+Oman/@23.560300,58.133600,16z',
+      'Maabilah': 'https://www.google.com/maps/place/Maabilah,+Muscat,+Oman/@23.596700,58.120600,16z',
+      'Bawshar': 'https://www.google.com/maps/place/Bawshar,+Muscat,+Oman/@23.571900,58.408400,16z',
+      'Al Amarat': 'https://www.google.com/maps/place/Al+Amarat,+Muscat,+Oman/@23.494600,58.558100,16z',
+      'Al Azaiba': 'https://www.google.com/maps/place/Al+Azaiba,+Muscat,+Oman/@23.601600,58.367300,16z',
+      'Al Duqum': 'https://www.google.com/maps/place/Al+Duqum,+Oman/@19.660000,57.700000,14z',
+      'Salalah': 'https://www.google.com/maps/place/Salalah,+Oman/@17.019000,54.089700,14z',
+      'Sohar': 'https://www.google.com/maps/place/Sohar,+Oman/@24.364300,56.746800,14z'
+    };
+
+    const coordinates = locationCoordinates[propertyLocation];
+    const googleLink = locationLinks[propertyLocation] || `https://www.google.com/maps/search/${encodeURIComponent(propertyLocation + ', Oman')}`;
+
+    if (coordinates) {
+      // Set Google Maps link
+      document.getElementById('googleMapsLink').href = googleLink;
+      
+      // Initialize map with dark theme
+      const map = L.map('propertyMap').setView([coordinates.lat, coordinates.lng], 14);
+      
+      // Dark map tiles
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '© OpenStreetMap contributors, © CARTO',
+        maxZoom: 19
+      }).addTo(map);
+
+      // Custom gold marker icon
+      const goldenMarkerIcon = L.icon({
+        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-gold.png',
+        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+        iconSize: [25, 41],
+        iconAnchor: [12, 41],
+        popupAnchor: [1, -34],
+        shadowSize: [41, 41]
+      });
+
+      // Add marker
+      const marker = L.marker([coordinates.lat, coordinates.lng], { icon: goldenMarkerIcon }).addTo(map);
+
+      // Customize popup with SASLuxury styling
+      marker.bindPopup(`
+        <div style="font-family:'Poppins',sans-serif;color:#e0e0e0;">
+          <strong style="color:#c6a15b;font-size:1.1rem;">📍 ${propertyTitle}</strong><br>
+          <span style="color:#b0b0b0;">${propertyLocation}</span><br>
+          <span style="color:#c6a15b;font-size:0.9rem;">${coordinates.lat.toFixed(4)}, ${coordinates.lng.toFixed(4)}</span>
+        </div>
+      `).openPopup();
+
+      // Add a subtle gold circle around the location
+      L.circle([coordinates.lat, coordinates.lng], {
+        radius: 500,
+        color: '#c6a15b',
+        fillColor: '#c6a15b',
+        fillOpacity: 0.08,
+        weight: 2
+      }).addTo(map);
+
+      // Update coordinates display
+      document.getElementById('coords-display').innerHTML = `
+        <i class="fas fa-map-pin"></i> ${propertyLocation}<br>
+        <small>${coordinates.lat.toFixed(4)}, ${coordinates.lng.toFixed(4)}</small>
+      `;
+
+    } else {
+      // Fallback for unknown locations
+      const fallbackLink = `https://www.google.com/maps/search/${encodeURIComponent(propertyLocation + ', Oman')}`;
+      document.getElementById('googleMapsLink').href = fallbackLink;
+      
+      document.getElementById('propertyMap').innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:center;height:350px;color:#b0b0b0;background:#2a2a2a;border-radius:12px;font-family:'Poppins',sans-serif;">
+          <div style="text-align:center;">
+            <i class="fas fa-map-marked-alt" style="font-size:3rem;color:#c6a15b;margin-bottom:1rem;"></i>
+            <p>Map preview not available</p>
+            <p style="font-size:0.9rem;margin-top:0.5rem;">Click "Open in Google Maps" to view location</p>
+          </div>
+        </div>
+      `;
+      document.getElementById('coords-display').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${propertyLocation}`;
+    }
+  </script>
+</body>
+</html>

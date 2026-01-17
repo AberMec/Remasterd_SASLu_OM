@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SASLuxury_OM - Premium Real Estate in Oman</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- AOS Animation Library -->
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="nav-container">
+      <a href="{{ url_for('home') }}" class="logo" data-aos="fade-down">SASLuxury_OM</a>
+      <ul class="nav-menu" data-aos="fade-down" data-aos-delay="100">
+        <li><a href="{{ url_for('home') }}">Home</a></li>
+        <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+        <li><a href="{{ url_for('agents') }}">Agents</a></li>
+        <li><a href="{{ url_for('contact') }}">Contact</a></li>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        {% else %}
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </header>
+  
+
+ <!-- HERO WITH VIDEO BACKGROUND -->
+<section class="hero hero-video-section" id="hero">
+  <video class="hero-bg-video" autoplay muted loop playsinline poster="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=2000&q=80">
+    <source src="{{ url_for('static', filename='videos/sas_luxury_om.mp4') }}" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+  <div class="hero-content">
+    <h1 data-aos="fade-up" data-aos-duration="1000" style="margin-bottom: 1.5rem;">
+      Discover <span class="highlight">Luxury</span> Living in Oman
+    </h1>
+    <p data-aos="fade-up" data-aos-delay="200" data-aos-duration="1000" style="margin-bottom: 2.5rem;">
+      Premium properties, exceptional service, timeless elegance
+    </p>
+    <div class="cta-buttons" data-aos="fade-up" data-aos-delay="400" data-aos-duration="1000">
+      <a href="{{ url_for('property_list') }}" class="btn btn-primary btn-animated">
+        <i class="fas fa-search"></i> View Properties
+      </a>
+      <a href="{{ url_for('contact') }}" class="btn btn-secondary btn-animated">
+        <i class="fas fa-crown"></i> Get Consultation
+      </a>
+    </div>
+  </div>
+</section>
+
+    
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator" data-aos="fade-in" data-aos-delay="800">
+      <div class="mouse">
+        <div class="wheel"></div>
+      </div>
+      <p>Scroll to explore</p>
+    </div>
+  </section>
+
+  <!-- STATS BAR -->
+  <section style="background: #0e0e0e; padding: 7.5rem 9rem; border-bottom: 1px solid rgba(198,161,91,0.3); overflow: hidden;">
+    <div class="nav-container" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.9rem;">
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="0">
+        <div class="stat-number" data-target="10">0</div>
+        <div style="color: #ccc; font-size: 0.85rem;">Years Experience</div>
+      </div>
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="100">
+        <div class="stat-number" data-target="250">0</div>
+        <div style="color: #ccc; font-size: 0.85rem;">Luxury Properties</div>
+      </div>
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="200">
+        <div class="stat-number" data-target="50">0</div>
+        <div style="color: #ccc; font-size: 0.85rem;">Expert Agents</div>
+      </div>
+      <div class="stat-item" data-aos="fade-up" data-aos-delay="300">
+        <div class="stat-number" data-target="98">0</div>
+        <div style="color: #ccc; font-size: 0.85rem;">Client Satisfaction</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SEARCH -->
+  <section class="search-section parallax-light" data-aos="fade-up">
+    <div class="search-container">
+      <div style="text-align: center; margin-bottom: 2rem;" data-aos="fade-up">
+        <h2 style="font-family: 'Playfair Display', serif; color: #c6a15b; font-size: 2rem; margin-bottom: 0.5rem;">
+          Find Your Dream Property
+        </h2>
+        <p style="color: #ccc;">Advanced search with AI-powered recommendations</p>
+      </div>
+      <form class="search-form" method="GET" action="{{ url_for('property_list') }}" data-aos="fade-up" data-aos-delay="200">
+        <div class="form-group">
+          <label>Property Type</label>
+          <select name="type">
+            <option value="">Any Type</option>
+            <option value="villa">Villa</option>
+            <option value="apartment">Apartment</option>
+            <option value="townhouse">Townhouse</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Location</label>
+          <select name="location">
+            <option value="">All Oman</option>
+            <option value="Sur">Sur</option>
+            <option value="Al Mouj">Al Mouj</option>
+            <option value="Barka">Barka</option>
+            <option value="Nizwa">Nizwa</option>
+            <option value="Musandam">Musandam</option>
+            <option value="Qurum">Qurum</option>
+            <option value="Khuwair">Khuwair</option>
+            <option value="Mutrah">Mutrah</option>
+            <option value="Ghubrah">Ghubrah</option>
+            <option value="Mawaleh">Mawaleh</option>
+            <option value="Seeb">Seeb</option>
+            <option value="Al Koudh">Al Koudh</option>
+            <option value="Maabilah">Maabilah</option>
+            <option value="Bawshar">Bawshar</option>
+            <option value="Al Amarat">Al Amarat</option>
+            <option value="Al Azaiba">Al Azaiba</option>
+            <option value="Al Duqum">Al Duqum</option>
+            <option value="Salalah">Salalah</option>
+            <option value="Sohar">Sohar</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price Range</label>
+          <select name="price_range">
+            <option value="">Any Budget</option>
+            <option value="100000-300000">100k-300k OMR</option>
+            <option value="300000-500000">300k-500k OMR</option>
+            <option value="500000+">500k+ OMR</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Bedrooms</label>
+          <select name="bedrooms">
+            <option value="">Any Size</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary btn-animated" style="grid-column: span 4; padding: 12px;">
+          <i class="fas fa-search"></i> Search Properties
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section style="background: #141414; padding: 4rem 0; overflow: hidden;">
+    <div class="nav-container">
+      <div class="section-title" data-aos="fade-up">
+        <h2>About SASLuxury_OM</h2>
+        <p>Redefining luxury real estate in Oman</p>
+      </div>
+      <div style="max-width: 650px; margin: 0 auto; text-align: center;">
+        <p style="color: #ccc; line-height: 1.7; margin-bottom: 1.5rem;" data-aos="fade-up" data-aos-delay="100">
+          For over 15 years, SASLuxury_OM has been the premier destination for luxury real estate in Oman. 
+          We combine deep local market knowledge with international standards of service.
+        </p>
+        <p style="color: #ccc; line-height: 1.7;" data-aos="fade-up" data-aos-delay="200">
+          Our portfolio showcases the finest properties across Muscat, Salalah, and beyond, featuring 
+          exclusive villas and premium apartments that blend traditional Omani architecture with contemporary luxury.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PROPERTIES -->
+  <section class="featured-section" style="background: #0a0a0a; overflow: hidden;">
+    <div class="section-title" data-aos="fade-up">
+      <h2>Featured Properties</h2>
+      <p>Handpicked luxury properties from Oman</p>
+    </div>
+
+    <div class="properties-grid">
+      {% for property in properties %}
+      <div class="property-card {% if property['status'] == 'sold' %}sold{% endif %}" 
+           data-aos="fade-up" 
+           data-aos-delay="{{ loop.index0 * 100 }}">
+
+        <div class="property-image" 
+             style="background-image: url('{% if property.image_url %}{{ property.image_url }}{% else %}https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80{% endif %}')">
+
+          {% if property['status'] == "sold" %}
+            <div class="sold-badge">SOLD</div>
+          {% else %}
+            <div class="property-badge">For Sale</div>
+          {% endif %}
+        </div>
+
+        <div class="property-info">
+          <div class="property-price">{{ property.price }} OMR</div>
+          <div class="property-title">{{ property.title }}</div>
+          <div class="property-location">
+            <i class="fas fa-map-marker-alt"></i> {{ property.location }}
+          </div>
+          <div class="property-features">
+            <div class="feature"><i class="fas fa-bed"></i> {{ property.bedrooms }} Beds</div>
+            <div class="feature"><i class="fas fa-bath"></i> {{ property.bathrooms }} Baths</div>
+            <div class="feature"><i class="fas fa-ruler-combined"></i> {{ property.area }} m²</div>
+          </div>
+          <a href="{{ url_for('property_detail', property_id=property.id) }}" 
+             class="btn btn-primary btn-animated" style="width:100%;">View Details</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-content" data-aos="fade-up">
+      <div class="footer-section">
+        <h3>SASLuxury_OM</h3>
+        <p>Luxury redefined — your premier property partner in Oman.</p>
+      </div>
+      <div class="footer-section">
+        <h3>Quick Links</h3>
+        <ul>
+          <li><a href="{{ url_for('property_list') }}">For Sale</a></li>
+          <li><a href="{{ url_for('agents') }}">Agents</a></li>
+          <li><a href="{{ url_for('login') }}">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Contact</h3>
+        <ul>
+          <li><i class="fas fa-phone"></i> +968 2234 5678</li>
+          <li><i class="fas fa-envelope"></i> info@sasluxury.om</li>
+        </ul>
+      </div>
+      <div class="footer-section">
+        <h3>Follow Us</h3>
+        <ul>
+          <li><a href="#"><i class="fab fa-facebook"></i> Facebook</a></li>
+          <li><a href="#"><i class="fab fa-instagram"></i> Instagram</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2025 SASLuxury_OM. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Chatbot -->
+  {% include "chatbot.html" %}
+
+  <!-- Animation Scripts -->
+  <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+  <script src="{{ url_for('static', filename='js/animations.js') }}"></script>
+</body>
+</html>
